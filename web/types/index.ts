@@ -11,6 +11,26 @@ export type Booking = {
     status: BookingStatus;
 };
 
+export type BookingService = {
+    service_id: number;
+    name: string;
+    price: number;
+    quantity: number;
+};
+
+export type BookingTotals = {
+    nights: number;
+    stay_total: number;
+    services_total: number;
+    total: number;
+};
+
+export type BookingCard = Booking & {
+    created_at: string;
+    services: BookingService[];
+    totals: BookingTotals;
+};
+
 export const STATUS_LABELS: Record<BookingStatus, string> = {
     booked: "Забронирована",
     checked_in: "Заселён",
