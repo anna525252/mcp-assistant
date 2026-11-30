@@ -6,5 +6,8 @@ export function describeError(error: unknown): string {
     if (text.includes("401")) {
         return "Ошибка доступа: сервер не принял токен."
     }
+    if (text.includes("fetch failed") || text.includes("ENCONNREFUSED")) {
+        return "Сервер недоступен. Запустить его командой python server.py"
+    }
     return "Сервер недоступен."
 }
