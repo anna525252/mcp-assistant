@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { describeError } from "@/lib/error";
 import { openMcp } from "@/lib/mcp";
+import ActionForm from "@/app/components/ActionForm";
+import { cancelAction, checkInAction, checkOutAction } from "@/app/bookings/actions";
 import { STATUS_LABELS, type BookingCard } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +64,15 @@ export default async function BookingPage({
             <p>Заезд: {booking.check_in}</p>
             <p>Выезд: {booking.check_out}</p>
             <p>Статус: {STATUS_LABELS[booking.status]}</p>
+            {booking.status === "booked" && (
+                <ActionForm action={checkInAction} bookingId={booking.id} label="Заселить" />
+            )}
+            {booking.status === "checked_in" && (
+                <ActionForm action={checkOutAction} bookingId={booking.id} label="Выселить" />
+            )}
+            {booking.status === "booked" && (
+                <ActionForm action={cancelAction} bookingId={booking.id} label="Отменить бронь" confirmText={`Отменить бронь №${booking.id}?`} />
+            )}
             <h2>Доп. услуги</h2>
             {booking.services.length === 0 ? (
                 <p>Доп. услуг нет.</p>

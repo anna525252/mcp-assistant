@@ -37,3 +37,8 @@ export const STATUS_LABELS: Record<BookingStatus, string> = {
     checked_out: "Выселен",
     cancelled: "Отменена",
 };
+
+export type ActionState = {
+    message: string | null;
+    error: boolean;
+};
