@@ -73,3 +73,16 @@ export async function addServiceAction(
     quantity: Number(formData.get("quantity") ?? 1),
   });
 }
+
+export async function createBookingAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return runTool("create_booking", {
+    cabin: String(formData.get("cabin") ?? ""),
+    guest_name: String(formData.get("guest_name") ?? ""),
+    guests_count: Number(formData.get("guests_count") ?? 1),
+    check_in: String(formData.get("check_in") ?? ""),
+    check_out: String(formData.get("check_out") ?? ""),
+  });
+}

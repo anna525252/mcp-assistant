@@ -4,7 +4,9 @@ import { describeError } from "@/lib/error";
 import { openMcp } from "@/lib/mcp";
 import ActionForm from "@/app/components/ActionForm";
 import { cancelAction, checkInAction, checkOutAction } from "@/app/bookings/actions";
-import { STATUS_LABELS, type BookingCard } from "@/types";
+import { STATUS_LABELS, type BookingCard, type Service } from "@/types";
+import AddServiceForm from "@/app/components/AddServiceForm";
+import { readJson } from "@/lib/resource";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +32,11 @@ export default async function BookingPage({
         notFound();
     }
     let booking: BookingCard | null = null;
+    let services: Service[] = [];
     let problem: string | null = null;
     try {
         booking = await loadBooking(id);
+        services = await readJson<Service[]>("services://list");
     } catch (error) {
         const text = error instanceof Error ? error.message : "";
         if (text.includes("Error creating resource from template")) {
@@ -84,6 +88,9 @@ export default async function BookingPage({
                         </li>
                     ))}
                 </ul>
+            )}
+            {(booking.status === "booked" || booking.status === "checked_in") && (
+                <AddServiceForm bookingId={booking.id} services={services} />
             )}
             <h2>Стоимость</h2>
             <p>Ночей: {booking.totals.nights}</p>
