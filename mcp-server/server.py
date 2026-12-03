@@ -15,6 +15,13 @@ from mcp.server.mcpserver.exceptions import ToolError
 import db
 import weather
 
+STATUS_NAMES = {
+    "booked": "забронирована",
+    "checked_in": "заселён",
+    "checked_out": "выселен",
+    "cancelled": "отменена",
+}
+
 logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%d.%m.%Y %H:%M:%S")
 
 log = logging.getLogger("tour_agency")
@@ -169,7 +176,7 @@ def add_service(booking_id: Annotated[int, Field(ge=1)], service: str, quantity:
     if booking["status"] not in db.ACTIVE:
         raise ToolError(
             f"К брони №{booking_id} нельзя добавить услугу: "
-            f"статус «{booking['status']}»."
+            f"статус «{STATUS_NAMES[booking['status']]}»."
         )
     found = find_service(service)
     db.add_booking_service(booking_id, found["id"], quantity)
@@ -210,7 +217,7 @@ def cancel_booking(booking_id: Annotated[int, Field(ge=1)]) -> str:
     booking = load_booking(booking_id)
     if booking["status"] != "booked":
         raise ToolError(
-            f"Бронь №{booking_id} нельзя отменить: статус «{booking['status']}». "
+            f"Бронь №{booking_id} нельзя отменить: статус «{STATUS_NAMES[booking['status']]}». "
             "Отменить можно только бронь до заселения."
         )
     db.set_status(booking_id, "cancelled")
