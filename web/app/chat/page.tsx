@@ -6,6 +6,7 @@ import {
     lastAssistantMessageIsCompleteWithApprovalResponses,
 } from "ai";
 import { useState } from "react";
+import { planStayPrompt } from "./actions";
 
 function readToolOutput(output: unknown): { text: string; isError: boolean } {
     const result = output as {
@@ -16,8 +17,20 @@ function readToolOutput(output: unknown): { text: string; isError: boolean } {
     return { text, isError: Boolean(result?.isError) };
 }
 
+function approvalQuestion(toolName: string, input: unknown): string {
+    const data = input as { booking_id?: number } | null;
+    if (toolName === "cancel_booking" && data?.booking_id) {
+        return `Отменить бронь №${data.booking_id}?`;
+    }
+    return `Выполнить действие «${toolName}»?`;
+}
+
 export default function ChatPage() {
     const [text, setText] = useState("");
+    const [guests, setGuests] = useState("2");
+    const [checkIn, setCheckIn] = useState("");
+    const [checkOut, setCheckOut] = useState("");
+    const [promptError, setPromptError] = useState<string | null>(null);
     const { messages, sendMessage, addToolApprovalResponse, status, error } =
         useChat({
             transport: new DefaultChatTransport({ api: "/api/chat" }),
@@ -36,9 +49,40 @@ export default function ChatPage() {
         setText("");
     }
 
+    async function submitPlanStay(event: React.FormEvent) {
+        event.preventDefault();
+        if (busy) {
+            return;
+        }
+        setPromptError(null);
+        const result = await planStayPrompt(guests, checkIn, checkOut);
+        if (result.error || !result.text) {
+            setPromptError(result.error ?? "Не удалось получить текст запроса.");
+            return;
+        }
+        sendMessage({ text: result.text });
+    }
+
     return (
         <>
             <h1>Ассистент</h1>
+            <form onSubmit={submitPlanStay}>
+                <p>Подобрать поездку</p>
+                <label>
+                    Гостей
+                    <input type="number" min={1} max={20} value={guests} onChange={(event) => setGuests(event.target.value)} required />
+                </label>
+                <label>
+                    Заезд
+                    <input type="date" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} required />
+                </label>
+                <label>
+                    Выезд
+                    <input type="date" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} required />
+                </label>
+                <button type="submit" disabled={busy}>Подобрать</button>
+            </form>
+            {promptError && <p role="alert">{promptError}</p>}
             <div>
                 {messages.map((message) => (
                     <div key={message.id}>
@@ -55,10 +99,7 @@ export default function ChatPage() {
                             if (part.state === "approval-requested") {
                                 return (
                                     <div key={index}>
-                                        <p>
-                                            Ассистент хочет выполнить «{part.toolName}» с параметрами{" "}
-                                            {input}. Разрешить?
-                                        </p>
+                                        <p>{approvalQuestion(part.toolName, part.input)}</p>
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -99,11 +140,7 @@ export default function ChatPage() {
                             if (part.state === "output-available") {
                                 const result = readToolOutput(part.output);
                                 if (result.isError) {
-                                    return (
-                                        <p key={index} role="alert">
-                                            Инструмент «{part.toolName}» вернул ошибку: {result.text}
-                                        </p>
-                                    );
+                                    return null;
                                 }
                                 return (
                                     <details key={index}>
