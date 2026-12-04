@@ -124,7 +124,8 @@ def find_free_cabins(check_in: str, check_out: str, guests: Annotated[int, Field
     for r in rows:
         lines.append(f"{r['name']} до {r['capacity']} гостей, "
                      f"{r['price_per_night']} рублей за ночь,"
-                     f" полная цена: {r['price_per_night'] * nights} рублей.")
+                     f" полная цена: {r['price_per_night'] * nights} рублей."
+                     f" Описание: {r['description']}")
     return "\n".join(lines)
 
 @mcp.tool()

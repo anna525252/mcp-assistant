@@ -1,6 +1,5 @@
 import "server-only";
 import { createMCPClient } from "@ai-sdk/mcp";
-import { error } from "console";
 
 export async function openMcp() {
   const url = process.env.MCP_URL;

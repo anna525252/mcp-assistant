@@ -217,7 +217,7 @@ def has_conflict(conn, cabin_id, check_in, check_out):
 def find_free_cabins(check_in, check_out, guests):
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT id, name, capacity, price_per_night FROM cabins "
+            "SELECT id, name, capacity, price_per_night, description FROM cabins "
             "WHERE capacity >= ? AND id NOT IN ("
             "SELECT cabin_id FROM bookings "
             "WHERE status IN ('booked', 'checked_in') "
