@@ -33,7 +33,7 @@ async function checkModel(): Promise<Status> {
     return { ok: true, text: `${model} (${provider})` };
   }
   try {
-    const response = await fetch("http://127.00.1:11434/api/tags", {
+    const response = await fetch("http://127.0.0.1:11434/api/tags", {
       signal: AbortSignal.timeout(2000),
     });
     const data: { models: { name: string }[] } = await response.json();
