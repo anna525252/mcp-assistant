@@ -6,7 +6,6 @@ import "./globals.css";
 
 const montserrat = Montserrat({
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"]
 });
 
 export const metadata: Metadata = {
@@ -17,9 +16,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru">
-      <body className={montserrat.className}>
+      <body className={`${montserrat.className} flex min-h-screen flex-col mx-auto`}>
         <Header />
-        <main>{children}</main>
+        <main className="">{children}</main>
         <Footer />
       </body>
     </html>

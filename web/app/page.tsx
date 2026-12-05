@@ -1,7 +1,7 @@
 import { describeError } from "@/lib/error";
 import { openMcp } from "@/lib/mcp";
 import Link from "next/link";
-
+import Image from "next/image";
 export const dynamic = "force-dynamic";
 
 type Status = { ok: boolean; text: string };
@@ -60,6 +60,9 @@ export default async function HomePage() {
   const [mcp, model] = await Promise.all([checkMcp(), checkModel()]);
   return (
     <>
+    <section className="relative overflow-hidden h-[80vh]">
+      <Image src="/hero/bg.jpg" alt="hero-bg" fill priority className="object-cover object-center"></Image>
+    </section>
       <h1>Tour Agency</h1>
       <p>
         Бронирование коттеджей: свободные даты, расчёт стоимости, заселение,

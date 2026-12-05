@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+@theme {
+    --color-milk: #FAF8F3;
+}
+
+body {
+    background-color: var(--color-milk);
+}
