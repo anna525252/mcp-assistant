@@ -58,7 +58,7 @@ async function checkModel(): Promise<Status> {
 }
 
 export default async function HomePage() {
-  const [mcp, model, cabins, bookings] = await Promise.all([checkMcp(), checkModel(), readJson<Cabin[]>("cabins://catalog"), readJson<Booking[]>("bookings://list"),]);
+  const [mcp, model, cabins, bookings] = await Promise.all([checkMcp(), checkModel(), readJson<Cabin[]>("cabins://catalog").catch(() => [] as Cabin[]), readJson<Booking[]>("bookings://list").catch(() => [] as Booking[]),]);
   const today = new Date().toLocaleDateString("sv-SE");
   const occupiedCabinIds = new Set(
     bookings.filter((booking) => (booking.status === "booked" || booking.status === "checked_in") && booking.check_in <= today && booking.check_out > today).map((booking) => booking.cabin_id)

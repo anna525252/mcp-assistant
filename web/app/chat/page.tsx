@@ -37,6 +37,9 @@ function approvalQuestion(toolName: string, input: unknown): string {
     if (toolName === "cancel_booking" && data?.booking_id) {
         return `Отменить бронь №${data.booking_id}?`;
     }
+    if (toolName === "check_out_guest" && data?.booking_id) {
+        return `Выселить гостя по брони №${data.booking_id}?`;
+    }
     return `Выполнить действие «${toolName}»?`;
 }
 
@@ -209,6 +212,8 @@ export default function ChatPage() {
                                                 <p className="text-xl font-semibold leading-snug">
                                                     {approvalQuestion(part.toolName, part.input)}
                                                 </p>
+                                                <p className="break-all font-mono text-sm text-stone/70">
+                                                    {part.toolName} {input}</p>
                                                 <div className="flex flex-wrap items-center gap-4">
                                                     <button
                                                         type="button"
@@ -325,6 +330,7 @@ export default function ChatPage() {
                     >
                         <input
                             type="text"
+                            disabled={busy}
                             value={text}
                             onChange={(event) => setText(event.target.value)}
                             placeholder="Например: какие домики свободны на 20–23 декабря для 3 гостей?"

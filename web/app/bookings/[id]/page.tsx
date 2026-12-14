@@ -8,6 +8,7 @@ import AddServiceForm from "@/app/components/AddServiceForm";
 import { cancelAction, checkInAction, checkOutAction } from "@/app/bookings/actions";
 import { readJson } from "@/lib/resource";
 import { STATUS_LABELS, type BookingCard, type Service } from "@/types";
+import { NEEDS_APPROVAL } from "@/lib/approval";
 
 export const dynamic = "force-dynamic";
 
@@ -190,7 +191,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[id]"
                                         action={checkOutAction}
                                         bookingId={booking.id}
                                         label="Выселить"
-                                        confirmText={`Выселить гостя ${booking.guest_name} из домика «${booking.cabin_name}» (бронь №${booking.id})?`}
+                                        confirmText={NEEDS_APPROVAL.includes("check_out") ? `Выселить гостя ${booking.guest_name} из домика «${booking.cabin_name}» (бронь №${booking.id})?` : undefined}
                                     />
                                 )}
                                 {booking.status === "booked" && (

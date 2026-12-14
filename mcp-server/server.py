@@ -289,4 +289,4 @@ def plan_stay(guests: str, check_in: str, check_out: str) -> str:
 if __name__ == "__main__":
     db.init_db()
     log.info("Сервер запущен на %s:%s", HOST, PORT)
-    mcp.run(transport="streamable-http")
+    mcp.run(transport="streamable-http", host=HOST, port=PORT)

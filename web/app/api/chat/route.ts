@@ -48,7 +48,7 @@ const SYSTEM_PROMPT = `Ты ассистент турбазы. Ты помога
 
 function modelError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
-  if (text.includes("fetch failed") || text.includes("ECONNREFUSED")) {
+  if (text.includes("fetch failed") || text.includes("ECONNREFUSED") || text.includes("Cannot connect to API")) {
     return "Модель недоступна.";
   }
   return `Ошибка модели: ${text}`;

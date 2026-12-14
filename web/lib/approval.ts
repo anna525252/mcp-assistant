@@ -1,6 +1,6 @@
-export const NEEDS_APPROVAl: string[] = ["cancel_booking"];
+export const NEEDS_APPROVAL: string[] = ["cancel_booking", "check_out_guest"];
 
 export const TOOL_APPROVAL: Record<string, "user-approval"> =
   Object.fromEntries(
-    NEEDS_APPROVAl.map((name) => [name, "user-approval" as const]),
+    NEEDS_APPROVAL.map((name) => [name, "user-approval" as const]),
   );
