@@ -66,81 +66,56 @@ export default async function HomePage() {
   const totalCabins = cabins.length;
   const availableCabins = totalCabins - occupiedCabinIds.size;
 
-  return (
-    <>
-      <section className="relative overflow-hidden h-[80vh]">
-        <Image src="/hero/bg.jpg" alt="hero-bg" fill priority className="object-cover object-center"></Image>
-        <div className="mx-auto w-full max-w-[1600px]">
-          <section className="absolute inset-0 z-10 overflow-hidden flex mx-auto items-center justify-between px-20">
-            <div className="flex flex-col text-milk gap-5 max-w-[780px]">
-              <h1 className="flex flex-col leading-[1.1] text-[64px] font-bold drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
-                <span>Забронируйте</span>
-                <span>ваш домик</span>
-                <span>на выходные</span>
-              </h1>
-              <p className="text-[20px] max-w-[500px] font-[450]">
-                Свободные даты, расчёт стоимости, заселение,
-                выселение и дополнительные услуги.
-              </p>
-              <div className="flex flex-wrap gap-10 items-center font-semibold text-2xl pt-6">
-                <Link href={"/bookings/new"} className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] w-60 text-center rounded-3xl py-2 px-5 bg-milk/20 border-2 border-milk/50 text-milk">
-                  Забронировать
-                </Link>
-                <Link href={"/chat"} className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] border-b-2 border-white py-2 text-milk">
-                  Ассистент
-                </Link>
-              </div>
-            </div>
-            <div className=" flex flex-col gap-6 items-center justify-center">
-              <div className="flex flex-col text-milk gap-5 px-6 min-w-[300px] bg-white/10 py-4 rounded-2xl border-2 border-milk/50 w-full min-w-[420px] backdrop-blur-xs">
-                <h2 className="text-center text-[40px] font-bold leading-tight drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
-                  Каталог
-                </h2>
+    return (
+    <section className="relative flex-1 min-h-screen">
+      <Image src="/hero/bg.jpg" alt="" fill priority className="object-cover object-center" />
 
-                <div className="flex flex-col gap-5 text-xl">
-                  <div className="flex items-center justify-between gap-10 border-b-2 border-white/50 pb-4 font-semibold text-[22px] drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-                    <span>Всего коттеджей</span>
-                    <span>
-                      {totalCabins}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-10 border-b-2 border-white/50 pb-4 font-semibold text-[22px] drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-                    <span>Свободно на сегодня</span>
-                    <span>
-                      {availableCabins}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col text-milk gap-5 px-6 min-w-[300px] bg-white/10 py-4 rounded-2xl border-2 border-milk/50 w-full min-w-[420px] backdrop-blur-xs">
-                <h2 className="text-[40px] font-bold leading-tight drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
-                  Состояние системы
-                </h2>
-
-                <div className="flex flex-col gap-5 text-xl">
-                  <div className="flex items-center justify-between gap-10 border-b-2 border-white/50 pb-4 font-semibold text-[22px] drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-                    <span>MCP-сервер</span>
-                    <span>
-                      {mcp.ok ? "Работает" : "Недоступен"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-10 border-b-2 border-white/50 pb-4 font-semibold text-[22px] drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-                    <span>Модель</span>
-                    <span>
-                      {model.ok ? "Доступна" : "Недоступна"}
-                    </span>
-                  </div>
-                </div>
-
-                {!mcp.ok && <p className="text-sm font-semibold text-milk drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">{mcp.text}</p>}
-                {!model.ok && <p className="text-sm font-semibold text-milk drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">{model.text}</p>}
-              </div>
-            </div>
-          </section>
+      <div className="relative z-10 grid min-h-screen w-full grid-cols-1 content-center gap-10 px-4 pt-24 pb-10 sm:px-8 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-center xl:px-20 xl:pt-32">
+        <div className="flex min-w-0 flex-col gap-5 text-milk">
+          <h1 className="text-[32px] sm:text-5xl xl:text-[64px] font-bold leading-[1.1] drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
+            Забронируйте<br />ваш домик<br />на выходные
+          </h1>
+          <p className="max-w-[500px] text-base sm:text-[20px] font-[450]">
+            Свободные даты, расчёт стоимости, заселение, выселение и дополнительные услуги.
+          </p>
+          <div className="flex flex-wrap items-center gap-6 pt-4 text-xl sm:text-2xl font-semibold">
+            <Link href="/bookings/new" className="rounded-3xl border-2 border-milk/50 bg-milk/20 px-6 py-2">
+              Забронировать
+            </Link>
+            <Link href="/chat" className="border-b-2 border-white py-2">
+              Ассистент
+            </Link>
+          </div>
         </div>
-      </section>
-    </>
+
+        <div className="grid min-w-0 grid-cols-1 gap-6 text-milk md:grid-cols-2 xl:grid-cols-1">
+          <div className="flex flex-col gap-5 rounded-2xl border-2 border-milk/50 bg-white/10 px-4 py-4 sm:px-6 backdrop-blur-xs">
+            <h2 className="text-center text-2xl sm:text-[32px] font-bold">Каталог</h2>
+            <div className="flex justify-between gap-4 border-b-2 border-white/50 pb-4 font-semibold sm:text-xl">
+              <span>Всего коттеджей</span>
+              <span>{totalCabins}</span>
+            </div>
+            <div className="flex justify-between gap-4 border-b-2 border-white/50 pb-4 font-semibold sm:text-xl">
+              <span>Свободно на сегодня</span>
+              <span>{availableCabins}</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-5 rounded-2xl border-2 border-milk/50 bg-white/10 px-4 py-4 sm:px-6 backdrop-blur-xs">
+            <h2 className="text-center text-2xl sm:text-[32px] font-bold">Состояние системы</h2>
+            <div className="flex justify-between gap-4 border-b-2 border-white/50 pb-4 font-semibold sm:text-xl">
+              <span>MCP-сервер</span>
+              <span>{mcp.ok ? "Работает" : "Недоступен"}</span>
+            </div>
+            <div className="flex justify-between gap-4 border-b-2 border-white/50 pb-4 font-semibold sm:text-xl">
+              <span>Модель</span>
+              <span>{model.ok ? "Доступна" : "Недоступна"}</span>
+            </div>
+            {!mcp.ok && <p className="text-sm break-words">{mcp.text}</p>}
+            {!model.ok && <p className="text-sm break-words">{model.text}</p>}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -2,8 +2,15 @@
 
 @theme {
     --color-milk: #FAF8F3;
+    --color-stone: #2F3A40;
+    --color-moss: #547D65;
+    --color-clay: #A65D59;
 }
 
 body {
     background-color: var(--color-milk);
+}
+
+body:has(:popover-open) {
+    overflow: hidden;
 }

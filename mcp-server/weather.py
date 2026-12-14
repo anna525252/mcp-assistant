@@ -60,6 +60,16 @@ def format_forecast(data: dict) -> str:
             daily["precipitation_sum"],
         ):
             lines.append(f"{day}: от {low} до {high} °C, осадки {rain} мм")
+
+            pairs = [
+                (day, high)
+                for day, high in zip(daily["time"], daily["temperature_2m_max"])
+                if high is not None
+            ]
+
+            if pairs:
+                warm_day, warm_temp = max(pairs, key=lambda pair: pair[1])
+                lines.append(f"Самый тёплый день: {warm_day}, максимум {warm_temp} °C")
     except (KeyError, TypeError):
         raise ToolError("Прогноз недоступен: в ответе сервиса погоды нет нужных данных.")
     if not lines:

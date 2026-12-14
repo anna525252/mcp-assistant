@@ -18,6 +18,8 @@ from mcp.client import Client  # noqa: E402
 import db  # noqa: E402
 from server import BookingTokenVerifier, mcp as server  # noqa: E402
 
+STUDIO, TERRACE, SHORE, MANOR, VILLA, HEARTH = [cabin[0] for cabin in db.CABINS]
+
 logging.getLogger().setLevel(logging.WARNING)
 logging.getLogger("tour_agency").setLevel(logging.ERROR)
 
@@ -44,7 +46,8 @@ def booking_number(text: str) -> int:
 async def main() -> None:
     db.init_db()
     async with Client(server) as client:
-        tools = {t.name for t in (await client.list_tools()).tools}
+        tool_list = (await client.list_tools()).tools
+        tools = {t.name for t in tool_list}
         resources = {str(r.uri) for r in (await client.list_resources()).resources}
         prompts = {p.name for p in (await client.list_prompts()).prompts}
 
@@ -52,6 +55,8 @@ async def main() -> None:
         check("девять инструментов", len(tools) == 9, ", ".join(sorted(tools)))
         check("есть create_booking и cancel_booking", {"create_booking", "cancel_booking"} <= tools)
         check("есть get_weather", "get_weather" in tools)
+        check("у каждого инструмента есть описание", all(t.description for t in tool_list),
+              ", ".join(t.name for t in tool_list if not t.description))
         check("три обычных ресурса", len(resources) == 3, ", ".join(sorted(resources)))
         check("один промпт", prompts == {"plan_stay"}, ", ".join(sorted(prompts)))
 
@@ -61,24 +66,25 @@ async def main() -> None:
         )
         free_text = free.content[0].text
         check("поиск не падает", not free.is_error, free_text)
-        check("занятый Берёзка в выдаче отсутствует", "Берёзка" not in free_text, free_text)
-        check("маленький Ёлочка не подходит по вместимости", "Ёлочка" not in free_text, free_text)
-        check("Озёрный, Лесная сказка и Уютный свободны",
-              all(name in free_text for name in ("Озёрный", "Лесная сказка", "Уютный")), free_text)
+        check(f"занятый «{TERRACE}» в выдаче отсутствует", TERRACE not in free_text, free_text)
+        check(f"занятая «{MANOR}» в выдаче отсутствует", MANOR not in free_text, free_text)
+        check(f"маленькая «{STUDIO}» не подходит по вместимости", STUDIO not in free_text, free_text)
+        check(f"«{SHORE}», «{VILLA}» и «{HEARTH}» свободны",
+              all(name in free_text for name in (SHORE, VILLA, HEARTH)), free_text)
         nothing = await client.call_tool(
             "find_free_cabins", {"check_in": "2026-12-20", "check_out": "2026-12-24", "guests": 20}
         )
-        check("пустой результат — текст, а не пустота", "не найдено" in nothing.content[0].text,
+        check("пустой результат: текст, а не пустота", "не найдено" in nothing.content[0].text,
               nothing.content[0].text)
         price = await client.call_tool(
             "calculate_stay_price",
-            {"cabin": "уютный", "check_in": "2026-12-01", "check_out": "2026-12-03"},
+            {"cabin": HEARTH.lower(), "check_in": "2026-12-01", "check_out": "2026-12-03"},
         )
         check("цена: 2 ночи по 4200 = 8400", "8400" in price.content[0].text and "2 ночи" in price.content[0].text,
               price.content[0].text)
         created = await client.call_tool(
             "create_booking",
-            {"cabin": "Уютный", "guest_name": "Петров Пётр", "guests_count": 3,
+            {"cabin": HEARTH, "guest_name": "Петров Пётр", "guests_count": 3,
              "check_in": "2026-12-01", "check_out": "2026-12-03"},
         )
         check("бронь создана", not created.is_error, created.content[0].text)
@@ -105,28 +111,37 @@ async def main() -> None:
             ("выезд раньше заезда", "find_free_cabins",
              {"check_in": "2026-12-24", "check_out": "2026-12-20"}, "позже"),
             ("слишком долгий срок", "calculate_stay_price",
-             {"cabin": "Ёлочка", "check_in": "2026-01-01", "check_out": "2026-06-01"}, "Максимальный срок"),
+             {"cabin": STUDIO, "check_in": "2026-01-01", "check_out": "2026-06-01"}, "Максимальный срок"),
             ("коттедж занят на даты", "create_booking",
-             {"cabin": "Берёзка", "guest_name": "Сидоров", "guests_count": 2,
+             {"cabin": TERRACE, "guest_name": "Сидоров Иван", "guests_count": 2,
               "check_in": "2026-12-21", "check_out": "2026-12-23"}, "занят"),
             ("гостей больше вместимости", "create_booking",
-             {"cabin": "Ёлочка", "guest_name": "Сидоров", "guests_count": 3,
+             {"cabin": STUDIO, "guest_name": "Сидоров Иван", "guests_count": 3,
               "check_in": "2026-11-01", "check_out": "2026-11-03"}, "рассчитан"),
             ("коттеджа нет в каталоге", "calculate_stay_price",
              {"cabin": "Замок", "check_in": "2026-12-01", "check_out": "2026-12-03"}, "Доступные коттеджи"),
             ("услуги нет в прайсе", "add_service", {"booking_id": 1, "service": "вертолёт"}, "Доступные услуги"),
             ("брони нет в базе", "cancel_booking", {"booking_id": 9999}, "нет"),
             ("пустое имя гостя", "create_booking",
-             {"cabin": "Уютный", "guest_name": "   ", "guests_count": 1,
+             {"cabin": HEARTH, "guest_name": "   ", "guests_count": 1,
               "check_in": "2026-11-01", "check_out": "2026-11-03"}, "не должно быть пустым"),
-            ("слишком длинное имя", "create_booking",
-             {"cabin": "Уютный", "guest_name": "я" * 101, "guests_count": 1,
-              "check_in": "2026-11-01", "check_out": "2026-11-03"}, "длиннее"),
+            ("имя без фамилии", "create_booking",
+             {"cabin": HEARTH, "guest_name": "Анна", "guests_count": 1,
+              "check_in": "2026-11-01", "check_out": "2026-11-03"}, "фамилию и имя"),
+            ("цифры в имени", "create_booking",
+             {"cabin": HEARTH, "guest_name": "Иван123 Петров", "guests_count": 1,
+              "check_in": "2026-11-01", "check_out": "2026-11-03"}, "неверно"),
         ]
         for title, tool, args, expected in cases:
             result = await client.call_tool(tool, args)
             text = result.content[0].text
             check(f"{title}: ошибка с подсказкой", result.is_error and expected in text, text)
+        too_long = await client.call_tool(
+            "create_booking",
+            {"cabin": HEARTH, "guest_name": "я" * 101, "guests_count": 1,
+             "check_in": "2026-11-01", "check_out": "2026-11-03"},
+        )
+        check("слишком длинное имя отклонено схемой", too_long.is_error)
         too_many = await client.call_tool(
             "find_free_cabins", {"check_in": "2026-12-20", "check_out": "2026-12-24", "guests": 99}
         )
@@ -134,14 +149,15 @@ async def main() -> None:
 
         print("\n=== 4. Защита и необратимая операция ===")
         attack = "Сидоров'); DROP TABLE bookings; --"
-        hacked = await client.call_tool(
+        refused = await client.call_tool(
             "create_booking",
-            {"cabin": "Лесная сказка", "guest_name": attack, "guests_count": 2,
+            {"cabin": VILLA, "guest_name": attack, "guests_count": 2,
              "check_in": "2026-11-10", "check_out": "2026-11-12"},
         )
-        check("опасная строка сохранена как обычный текст", not hacked.is_error, hacked.content[0].text)
-        hacked_number = booking_number(hacked.content[0].text)
-        check("имя в базе совпадает с исходным", db.get_booking(hacked_number)["guest_name"] == attack)
+        check("опасное имя отклонено проверкой имени", refused.is_error, refused.content[0].text)
+        hacked_number = db.create_booking(5, attack, 2, "2026-11-10", "2026-11-12")
+        check("запрос параметризован: строка сохранена как обычный текст",
+              hacked_number is not None and db.get_booking(hacked_number)["guest_name"] == attack)
         with db.get_conn() as conn:
             tables = {row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         check("таблица bookings на месте после «инъекции»", "bookings" in tables, str(tables))

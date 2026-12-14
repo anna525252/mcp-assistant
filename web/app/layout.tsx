@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ru">
       <body className={`${montserrat.className} flex min-h-screen flex-col mx-auto`}>
         <Header />
-        <main className="">{children}</main>
+        <main className="flex flex-col flex-1">{children}</main>
         <Footer />
       </body>
     </html>
